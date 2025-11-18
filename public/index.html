@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>KosFinance - Catatan Keuangan Anak Kos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-wrapper">
+      <!-- HEADER -->
+      <header class="app-header">
+        <div class="app-title-block">
+          <div class="badge-pill">
+            <span class="badge-dot"></span>
+            <span>Catatan keuangan anak kos · Harian</span>
+          </div>
+          <h1 class="app-title">KosFinance</h1>
+          <p class="app-subtitle">
+            Pantau pemasukan dan pengeluaran kamu tiap hari. Biar nggak bingung
+            lagi uang lari kemana.
+          </p>
+        </div>
+        <div class="app-header-right">
+          <div class="header-balance-label">Saldo Saat Ini (sesuai filter)</div>
+          <div class="header-balance-value" id="header-balance-value">Rp 0</div>
+          <div class="chip-small" id="header-date-chip"></div>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <!-- FORM + RINGKASAN -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-header-top">
+              <div class="card-title">Tambah Transaksi</div>
+              <div class="pill-label">Form cepat</div>
+            </div>
+            <div class="card-subtitle">
+              Isi pemasukan / pengeluaran harian kamu di sini.
+            </div>
+          </div>
+
+          <form id="transaction-form" autocomplete="off">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="date">Tanggal</label>
+                <input type="date" id="date" name="date" required />
+              </div>
+
+              <div class="form-group">
+                <label for="category">Kategori</label>
+                <select id="category" name="category" required>
+                  <option value="">Pilih kategori</option>
+                  <option value="Makan">Makan</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Nongkrong">Nongkrong</option>
+                  <option value="Kebutuhan Bulanan">Kebutuhan Bulanan</option>
+                  <option value="Kuliah">Kuliah</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="type">Tipe</label>
+                <select id="type" name="type" required>
+                  <option value="">Pilih tipe</option>
+                  <option value="Pemasukan">Pemasukan</option>
+                  <option value="Pengeluaran">Pengeluaran</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <div class="form-group-header">
+                  <label for="amount">Nominal</label>
+                  <span class="form-currency-tag">Rp</span>
+                </div>
+                <input
+                  type="number"
+                  id="amount"
+                  name="amount"
+                  min="0"
+                  step="1000"
+                  placeholder="0"
+                  required
+                />
+              </div>
+
+              <div class="form-group" style="grid-column: 1 / -1">
+                <label for="note">Catatan (opsional)</label>
+                <textarea
+                  id="note"
+                  name="note"
+                  placeholder="Contoh: bayar parkir, traktir kopi, uang kiriman ortu..."
+                ></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">
+              <span class="icon">＋</span>
+              <span>Simpan transaksi</span>
+            </button>
+            <div class="tiny-info">
+              Tip: bikin kategori konsisten (Makan, Transport, Kuliah) biar
+              laporanmu rapi waktu diexport.
+            </div>
+          </form>
+
+          <div class="summary-grid">
+            <div class="summary-card">
+              <div class="summary-label">Total Pemasukan</div>
+              <div class="summary-value" id="total-income">Rp 0</div>
+              <div class="summary-tag">Mengikuti filter tanggal.</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">Total Pengeluaran</div>
+              <div class="summary-value" id="total-expense">Rp 0</div>
+              <div class="summary-tag">Semua uang yang keluar.</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">Saldo Akhir</div>
+              <div class="summary-value" id="total-balance">Rp 0</div>
+              <div class="summary-tag" id="balance-message">
+                Kosong. Mode ngirit aktif.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIWAYAT -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-header-top">
+              <div class="card-title">Riwayat Transaksi</div>
+              <div class="pill-label">
+                <span id="transaction-count">0</span> transaksi
+              </div>
+            </div>
+            <div class="card-subtitle" id="history-subtitle">
+              Semua transaksi yang sudah kamu catat.
+            </div>
+          </div>
+
+          <form id="filter-form" class="filter-form">
+            <div class="filter-group">
+              <label for="filter-from">Dari tanggal</label>
+              <input type="date" id="filter-from" name="from" />
+            </div>
+            <div class="filter-group">
+              <label for="filter-to">Sampai tanggal</label>
+              <input type="date" id="filter-to" name="to" />
+            </div>
+
+            <div class="filter-actions">
+              <button type="submit" class="btn-secondary">
+                <span>Filter</span>
+                <small>ENTER</small>
+              </button>
+
+              <button type="button" id="reset-filter" class="btn-outline">
+                Reset
+              </button>
+              <button type="button" id="export-csv" class="btn-secondary">
+                Export CSV
+              </button>
+            </div>
+          </form>
+          <div class="filter-hint">
+            Filter ini juga mempengaruhi total pemasukan, pengeluaran, dan saldo
+            di kiri.
+          </div>
+
+          <div class="tx-list-mobile" id="tx-list-mobile"></div>
+
+          <div class="table-wrapper" id="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kategori</th>
+                  <th>Tipe</th>
+                  <th>Nominal</th>
+                  <th>Catatan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
